@@ -1,0 +1,38 @@
+config {
+  type: "table",
+  schema: "trusted_api_quality",
+  name: "trs_movimentos",
+  description: "Movimentos processuais com deduplicação e padronização",
+  tags: ["trusted"],
+  columns: {
+    id_processo:       "Identificador único do processo judicial — chave de relacionamento com trs_processos",
+    codigo_movimento:  "Código numérico do movimento conforme tabela de movimentos do CNJ",
+    nome_movimento:    "Descrição do movimento processual. Ex: Juntada de Petição",
+    data_hora:         "Data e hora em que o movimento ocorreu no processo",
+    dt_carga:          "Timestamp de quando o registro foi carregado na camada trusted"
+  },
+  bigquery: {
+    partitionBy: "DATE(data_hora)",
+    clusterBy: ["id_processo"]
+  }
+}
+
+SELECT
+  id_processo,
+  codigo_movimento,
+  INITCAP(TRIM(nome_movimento))   AS nome_movimento,
+  CAST(data_hora AS TIMESTAMP)    AS data_hora,
+  CURRENT_TIMESTAMP()             AS dt_carga
+
+FROM (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (
+      PARTITION BY id_processo, codigo_movimento, data_hora
+      ORDER BY data_hora DESC
+    ) AS rn
+  FROM ${ref("raw_api_quality", "movimentos")}
+  WHERE id_processo IS NOT NULL
+    AND codigo_movimento IS NOT NULL
+)
+WHERE rn = 1

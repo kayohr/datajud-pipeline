@@ -1,0 +1,51 @@
+config {
+  type: "table",
+  schema: "trusted_api_quality",
+  name: "trs_processos",
+  description: "Processos judiciais do TRE-RN com deduplicação e padronização de campos",
+  tags: ["trusted"],
+  columns: {
+    id_processo:      "Identificador único do processo judicial na API DataJud CNJ",
+    numero_processo:  "Número do processo no formato CNJ (NNNNNNN-DD.AAAA.J.TT.OOOO)",
+    tribunal:         "Sigla do tribunal responsável pelo processo. Ex: TRE-RN",
+    grau:             "Grau de jurisdição do processo. Ex: G1 (primeiro grau), G2 (segundo grau)",
+    data_ajuizamento: "Data em que o processo foi ajuizado (distribuído)",
+    data_atualizacao: "Timestamp da última atualização do processo na base de origem",
+    nivel_sigilo:     "Nível de sigilo do processo (0 = público, 5 = máximo sigilo). Campo mascarado para usuários sem permissão",
+    classe_codigo:    "Código numérico da classe processual conforme tabela CNJ",
+    classe_nome:      "Nome da classe processual. Ex: Ação Civil Pública",
+    orgao_codigo:     "Código numérico do órgão julgador responsável",
+    orgao_nome:       "Nome do órgão julgador responsável pelo processo",
+    dt_carga:         "Timestamp de quando o registro foi carregado na camada trusted"
+  },
+  bigquery: {
+    partitionBy: "data_ajuizamento",
+    clusterBy: ["tribunal", "grau"],
+    columnPolicyTags: {
+      nivel_sigilo: ["projects/project-08c72907-e690-4f66-812/locations/us-central1/taxonomies/8044636407882032403/policyTags/2445452985043690978"]
+    }
+  }
+}
+
+SELECT
+  id_processo,
+  numero_processo,
+  UPPER(TRIM(tribunal))                                        AS tribunal,
+  UPPER(TRIM(grau))                                            AS grau,
+  CAST(data_ajuizamento AS DATE)                               AS data_ajuizamento,
+  CAST(data_atualizacao AS TIMESTAMP)                          AS data_atualizacao,
+  nivel_sigilo,
+  classe_codigo,
+  INITCAP(TRIM(classe_nome))                                   AS classe_nome,
+  orgao_codigo,
+  INITCAP(TRIM(orgao_nome))                                    AS orgao_nome,
+  CURRENT_TIMESTAMP()                                          AS dt_carga
+
+FROM (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (PARTITION BY id_processo ORDER BY data_atualizacao DESC) AS rn
+  FROM ${ref("raw_api_quality", "processos")}
+  WHERE id_processo IS NOT NULL
+)
+WHERE rn = 1

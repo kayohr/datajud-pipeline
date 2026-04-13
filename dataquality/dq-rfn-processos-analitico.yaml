@@ -1,0 +1,23 @@
+rules:
+  - column: id_processo
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: numero_processo
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: id_processo
+    dimension: UNIQUENESS
+    uniqueness_expectation: {}
+    threshold: 1.0
+  - column: qtd_movimentos
+    dimension: VALIDITY
+    row_condition_expectation:
+      sql_expression: "qtd_movimentos >= 0"
+    threshold: 1.0
+  - column: dias_tramitacao
+    dimension: VALIDITY
+    row_condition_expectation:
+      sql_expression: "dias_tramitacao >= 0 OR dias_tramitacao IS NULL"
+    threshold: 1.0

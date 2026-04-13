@@ -1,0 +1,36 @@
+rules:
+  - column: id_processo
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: numero_processo
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: data_ajuizamento
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: tribunal
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: grau
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: id_processo
+    dimension: UNIQUENESS
+    uniqueness_expectation: {}
+    threshold: 1.0
+  - column: nivel_sigilo
+    dimension: VALIDITY
+    range_expectation:
+      min_value: "0"
+      max_value: "5"
+    threshold: 1.0
+  - column: data_ajuizamento
+    dimension: VALIDITY
+    row_condition_expectation:
+      sql_expression: "data_ajuizamento <= CURRENT_DATE()"
+    threshold: 1.0

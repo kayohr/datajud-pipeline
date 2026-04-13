@@ -1,0 +1,18 @@
+rules:
+  - column: id_processo
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: codigo_movimento
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: data_hora
+    dimension: COMPLETENESS
+    non_null_expectation: {}
+    threshold: 1.0
+  - column: data_hora
+    dimension: VALIDITY
+    row_condition_expectation:
+      sql_expression: "data_hora <= CURRENT_TIMESTAMP()"
+    threshold: 1.0

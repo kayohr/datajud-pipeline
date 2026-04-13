@@ -1,0 +1,44 @@
+config {
+  type: "table",
+  schema: "refined_api_quality",
+  name: "rfn_movimentos_por_classe",
+  description: "Agregação de movimentos por classe processual e tribunal",
+  tags: ["refined"],
+  columns: {
+    tribunal:           "Sigla do tribunal responsável pelo processo",
+    grau:               "Grau de jurisdição do processo",
+    classe_codigo:      "Código numérico da classe processual",
+    classe_nome:        "Nome da classe processual",
+    codigo_movimento:   "Código numérico do movimento conforme tabela do CNJ",
+    nome_movimento:     "Descrição do movimento processual",
+    qtd_ocorrencias:    "Total de ocorrências desse movimento em processos dessa classe",
+    qtd_processos:      "Quantidade de processos distintos que tiveram esse movimento nessa classe",
+    primeira_ocorrencia:"Timestamp da primeira vez que esse movimento ocorreu nessa classe",
+    ultima_ocorrencia:  "Timestamp da última vez que esse movimento ocorreu nessa classe",
+    dt_carga:           "Timestamp de quando o registro foi carregado na camada refined"
+  }
+}
+
+SELECT
+  p.tribunal,
+  p.grau,
+  p.classe_codigo,
+  p.classe_nome,
+  m.codigo_movimento,
+  m.nome_movimento,
+  COUNT(*)                          AS qtd_ocorrencias,
+  COUNT(DISTINCT p.id_processo)     AS qtd_processos,
+  MIN(m.data_hora)                  AS primeira_ocorrencia,
+  MAX(m.data_hora)                  AS ultima_ocorrencia,
+  CURRENT_TIMESTAMP()               AS dt_carga
+
+FROM ${ref("trs_movimentos")}   AS m
+JOIN ${ref("trs_processos")}    AS p USING (id_processo)
+
+GROUP BY
+  p.tribunal,
+  p.grau,
+  p.classe_codigo,
+  p.classe_nome,
+  m.codigo_movimento,
+  m.nome_movimento

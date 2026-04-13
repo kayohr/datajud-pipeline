@@ -1,0 +1,32 @@
+config {
+  type: "table",
+  schema: "trusted_api_quality",
+  name: "trs_assuntos",
+  description: "Assuntos processuais com deduplicação e padronização",
+  tags: ["trusted"],
+  columns: {
+    id_processo:     "Identificador único do processo judicial — chave de relacionamento com trs_processos",
+    codigo_assunto:  "Código numérico do assunto conforme tabela de assuntos do CNJ",
+    nome_assunto:    "Descrição do assunto processual. Ex: Direito Eleitoral",
+    dt_carga:        "Timestamp de quando o registro foi carregado na camada trusted"
+  }
+}
+
+SELECT
+  id_processo,
+  codigo_assunto,
+  INITCAP(TRIM(nome_assunto))   AS nome_assunto,
+  CURRENT_TIMESTAMP()           AS dt_carga
+
+FROM (
+  SELECT
+    *,
+    ROW_NUMBER() OVER (
+      PARTITION BY id_processo, codigo_assunto
+      ORDER BY codigo_assunto
+    ) AS rn
+  FROM ${ref("raw_api_quality", "assuntos")}
+  WHERE id_processo IS NOT NULL
+    AND codigo_assunto IS NOT NULL
+)
+WHERE rn = 1

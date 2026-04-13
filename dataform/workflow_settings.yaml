@@ -1,0 +1,5 @@
+defaultProject: project-08c72907-e690-4f66-812
+defaultLocation: us-central1
+defaultDataset: trusted_api_quality
+defaultAssertionDataset: dataform_assertions
+dataformCoreVersion: 3.0.0

@@ -1,0 +1,81 @@
+config {
+  type: "table",
+  schema: "refined_api_quality",
+  name: "rfn_processos_analitico",
+  description: "Visão analítica consolidada por processo: dados do processo + contagem de movimentos e assuntos",
+  tags: ["refined"],
+  columns: {
+    id_processo:        "Identificador único do processo judicial",
+    numero_processo:    "Número do processo no formato CNJ",
+    tribunal:           "Sigla do tribunal responsável pelo processo",
+    grau:               "Grau de jurisdição do processo",
+    data_ajuizamento:   "Data em que o processo foi ajuizado",
+    data_atualizacao:   "Timestamp da última atualização do processo",
+    nivel_sigilo:       "Nível de sigilo do processo (0 = público, 5 = máximo sigilo). Campo mascarado para usuários sem permissão",
+    classe_codigo:      "Código numérico da classe processual",
+    classe_nome:        "Nome da classe processual",
+    orgao_codigo:       "Código numérico do órgão julgador",
+    orgao_nome:         "Nome do órgão julgador responsável",
+    qtd_movimentos:     "Quantidade de tipos distintos de movimentos registrados no processo",
+    primeiro_movimento: "Timestamp do primeiro movimento registrado no processo",
+    ultimo_movimento:   "Timestamp do último movimento registrado no processo",
+    dias_tramitacao:    "Número de dias entre o primeiro e o último movimento do processo",
+    qtd_assuntos:       "Quantidade de assuntos distintos vinculados ao processo",
+    assuntos:           "Lista de assuntos do processo separados por pipe ( | )",
+    dt_carga:           "Timestamp de quando o registro foi carregado na camada refined"
+  },
+  bigquery: {
+    partitionBy: "data_ajuizamento",
+    clusterBy: ["tribunal", "grau", "classe_nome"],
+    columnPolicyTags: {
+      nivel_sigilo: ["projects/project-08c72907-e690-4f66-812/locations/us-central1/taxonomies/8044636407882032403/policyTags/2445452985043690978"]
+    }
+  }
+}
+
+SELECT
+  p.id_processo,
+  p.numero_processo,
+  p.tribunal,
+  p.grau,
+  p.data_ajuizamento,
+  p.data_atualizacao,
+  p.nivel_sigilo,
+  p.classe_codigo,
+  p.classe_nome,
+  p.orgao_codigo,
+  p.orgao_nome,
+
+  -- Métricas de movimentos
+  COUNT(DISTINCT m.codigo_movimento)                        AS qtd_movimentos,
+  MIN(m.data_hora)                                          AS primeiro_movimento,
+  MAX(m.data_hora)                                          AS ultimo_movimento,
+  DATE_DIFF(
+    DATE(MAX(m.data_hora)),
+    DATE(MIN(m.data_hora)),
+    DAY
+  )                                                         AS dias_tramitacao,
+
+  -- Métricas de assuntos
+  COUNT(DISTINCT a.codigo_assunto)                          AS qtd_assuntos,
+  STRING_AGG(DISTINCT a.nome_assunto, ' | ' ORDER BY a.nome_assunto)
+                                                            AS assuntos,
+
+  CURRENT_TIMESTAMP()                                       AS dt_carga
+
+FROM ${ref("trs_processos")}         AS p
+LEFT JOIN ${ref("trs_movimentos")}   AS m USING (id_processo)
+LEFT JOIN ${ref("trs_assuntos")}     AS a USING (id_processo)
+
+GROUP BY
+  p.id_processo,
+  p.numero_processo,
+  p.tribunal,
+  p.grau,
+  p.data_ajuizamento,
+  p.data_atualizacao,
+  p.nivel_sigilo,
+  p.classe_codigo,
+  p.classe_nome,
+  p.orgao_codigo,
+  p.orgao_nome
