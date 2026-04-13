@@ -46,7 +46,7 @@ Lake (o data lake inteiro)
 
 **Manual (Console GCP):**
 1. Acesse [console.cloud.google.com](https://console.cloud.google.com)
-2. Confirme o projeto: **project-08c72907-e690-4f66-812** (canto superior esquerdo)
+2. Confirme o projeto: **<seu-project-id>** (canto superior esquerdo)
 3. Menu lateral → **"APIs e serviços"** → **"Biblioteca"**
 4. Pesquise **"Dataplex"**
 5. Clique em **"Cloud Dataplex API"** → **"Ativar"**
@@ -54,12 +54,12 @@ Lake (o data lake inteiro)
 **Terminal:**
 ```bash
 gcloud services enable dataplex.googleapis.com \
-  --project=project-08c72907-e690-4f66-812
+  --project=<seu-project-id>
 
 # Verificar se está ativo
 gcloud services list --enabled \
   --filter="name:dataplex" \
-  --project=project-08c72907-e690-4f66-812
+  --project=<seu-project-id>
 ```
 
 ---
@@ -95,7 +95,7 @@ gcloud services list --enabled \
 **Terminal:**
 ```bash
 gcloud dataplex lakes create tre-rn-data-lake \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --display-name="TRE-RN Data Lake" \
   --description="Data lake para dados judiciais do TRE-RN extraídos da API DataJud CNJ"
@@ -131,7 +131,7 @@ Existem dois tipos de zona:
 ```bash
 # Raw Zone
 gcloud dataplex zones create raw-zone \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --type=RAW \
@@ -142,7 +142,7 @@ gcloud dataplex zones create raw-zone \
 
 # Trusted Zone
 gcloud dataplex zones create trusted-zone \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --type=CURATED \
@@ -153,7 +153,7 @@ gcloud dataplex zones create trusted-zone \
 
 # Refined Zone
 gcloud dataplex zones create refined-zone \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --type=CURATED \
@@ -193,13 +193,13 @@ gcloud dataplex zones create refined-zone \
 > **Solução:**
 > ```bash
 > # Descobrir o service account do Dataplex
-> gcloud projects get-iam-policy project-08c72907-e690-4f66-812 \
+> gcloud projects get-iam-policy <seu-project-id> \
 >   --flatten="bindings[].members" \
 >   --filter="bindings.role:roles/dataplex.serviceAgent" \
 >   --format="value(bindings.members)"
 >
 > # Conceder acesso (substitua SERVICE_ACCOUNT pelo valor retornado)
-> gcloud projects add-iam-policy-binding project-08c72907-e690-4f66-812 \
+> gcloud projects add-iam-policy-binding <seu-project-id> \
 >   --member="serviceAccount:SERVICE_ACCOUNT" \
 >   --role="roles/bigquery.dataViewer"
 > ```
@@ -214,33 +214,33 @@ gcloud dataplex zones create refined-zone \
 ```bash
 # Asset na Raw Zone
 gcloud dataplex assets create raw-api-quality \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --zone=raw-zone \
   --display-name="raw_api_quality" \
   --resource-spec-type=BIGQUERY_DATASET \
-  --resource-spec-name=projects/project-08c72907-e690-4f66-812/datasets/raw_api_quality
+  --resource-spec-name=projects/<seu-project-id>/datasets/raw_api_quality
 
 # Asset na Trusted Zone
 gcloud dataplex assets create trusted-api-quality \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --zone=trusted-zone \
   --display-name="trusted_api_quality" \
   --resource-spec-type=BIGQUERY_DATASET \
-  --resource-spec-name=projects/project-08c72907-e690-4f66-812/datasets/trusted_api_quality
+  --resource-spec-name=projects/<seu-project-id>/datasets/trusted_api_quality
 
 # Asset na Refined Zone
 gcloud dataplex assets create refined-api-quality \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --lake=tre-rn-data-lake \
   --zone=refined-zone \
   --display-name="refined_api_quality" \
   --resource-spec-type=BIGQUERY_DATASET \
-  --resource-spec-name=projects/project-08c72907-e690-4f66-812/datasets/refined_api_quality
+  --resource-spec-name=projects/<seu-project-id>/datasets/refined_api_quality
 ```
 
 ---
@@ -349,15 +349,15 @@ EOF
 
 # Criar o scan
 gcloud dataplex datascans create data-quality dq-trs-processos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --display-name="DQ - trs_processos" \
-  --data-source-resource=//bigquery.googleapis.com/projects/project-08c72907-e690-4f66-812/datasets/trusted_api_quality/tables/trs_processos \
+  --data-source-resource=//bigquery.googleapis.com/projects/<seu-project-id>/datasets/trusted_api_quality/tables/trs_processos \
   --data-quality-spec-file=/tmp/dq-processos.yaml
 
 # Executar
 gcloud dataplex datascans run dq-trs-processos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1
 ```
 
@@ -404,14 +404,14 @@ rules:
 EOF
 
 gcloud dataplex datascans create data-quality dq-trs-movimentos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --display-name="DQ - trs_movimentos" \
-  --data-source-resource=//bigquery.googleapis.com/projects/project-08c72907-e690-4f66-812/datasets/trusted_api_quality/tables/trs_movimentos \
+  --data-source-resource=//bigquery.googleapis.com/projects/<seu-project-id>/datasets/trusted_api_quality/tables/trs_movimentos \
   --data-quality-spec-file=/tmp/dq-movimentos.yaml
 
 gcloud dataplex datascans run dq-trs-movimentos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1
 ```
 
@@ -461,14 +461,14 @@ rules:
 EOF
 
 gcloud dataplex datascans create data-quality dq-rfn-processos-analitico \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1 \
   --display-name="DQ - rfn_processos_analitico" \
-  --data-source-resource=//bigquery.googleapis.com/projects/project-08c72907-e690-4f66-812/datasets/refined_api_quality/tables/rfn_processos_analitico \
+  --data-source-resource=//bigquery.googleapis.com/projects/<seu-project-id>/datasets/refined_api_quality/tables/rfn_processos_analitico \
   --data-quality-spec-file=/tmp/dq-refined.yaml
 
 gcloud dataplex datascans run dq-rfn-processos-analitico \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1
 ```
 
@@ -493,13 +493,13 @@ gcloud dataplex datascans run dq-rfn-processos-analitico \
 # Listar jobs de um scan
 gcloud dataplex datascans jobs list \
   --datascan=dq-trs-processos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1
 
 # Ver resultado detalhado de um job (substitua JOB_ID)
 gcloud dataplex datascans jobs describe JOB_ID \
   --datascan=dq-trs-processos \
-  --project=project-08c72907-e690-4f66-812 \
+  --project=<seu-project-id> \
   --location=us-central1
 ```
 
@@ -558,7 +558,7 @@ Data Profile é um scan que analisa estatisticamente cada coluna da tabela e ger
 ```bash
 # Criar os 3 scans de perfil via API
 TOKEN=$(gcloud auth print-access-token)
-PROJECT="project-08c72907-e690-4f66-812"
+PROJECT="<seu-project-id>"
 LOCATION="us-central1"
 
 for SCAN_CONFIG in \

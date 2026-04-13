@@ -41,7 +41,7 @@ API DataJud CNJ
 └─────────────────────────────────────────────────────┘
 ```
 
-**Projeto GCP:** `project-08c72907-e690-4f66-812`
+**Projeto GCP:** `<seu-project-id>`
 **Região:** `us-central1`
 **Fonte:** API pública DataJud CNJ — TRE-RN
 
@@ -59,7 +59,7 @@ Construção de um pipeline Python com 4 módulos implantados no **Cloud Functio
 Centraliza as configurações da API:
 ```python
 API_URL = "https://api-publica.datajud.cnj.jus.br/api_publica_tre-rn/_search"
-API_KEY = "APIKey cDZHYzlZa0JadVREZDJCendFbXNreEhH"
+API_KEY = "APIKey <sua-api-key>"
 SIZE = 5  # quantidade de processos por requisição
 ```
 
@@ -78,7 +78,7 @@ A separação é necessária porque a API retorna movimentos e assuntos **aninha
 
 #### `load.py`
 Carrega os DataFrames no BigQuery:
-- **Projeto:** `project-08c72907-e690-4f66-812`
+- **Projeto:** `<seu-project-id>`
 - **Dataset:** `raw_api_quality`
 - **Modo:** `WRITE_TRUNCATE` (substitui os dados a cada execução)
 - **Localização:** `us-central1`
@@ -131,7 +131,7 @@ workflow_settings.yaml
 
 #### `workflow_settings.yaml`
 ```yaml
-defaultProject: project-08c72907-e690-4f66-812
+defaultProject: <seu-project-id>
 defaultLocation: us-central1
 defaultDataset: trusted_api_quality
 defaultAssertionDataset: dataform_assertions
@@ -187,7 +187,7 @@ Agregação de movimentos por classe processual e tribunal:
 |----------|-------|---------|
 | "Could not resolve" nas tabelas raw | Tabelas raw não declaradas como fontes | Criar `sources.js` com `declare()` |
 | Erro de PARTITION BY | `DATE(data_ajuizamento)` mas coluna já era DATE após CAST | Mudar para `partitionBy: "data_ajuizamento"` |
-| Projeto errado selecionado | Usuário estava em outro projeto GCP | Selecionar `project-08c72907-e690-4f66-812` |
+| Projeto errado selecionado | Usuário estava em outro projeto GCP | Selecionar `<seu-project-id>` |
 
 ---
 
@@ -211,7 +211,7 @@ Lake: tre-rn-data-lake (us-central1)
 - **Causa:** Service account do Dataplex sem acesso ao dataset
 - **Solução:**
 ```bash
-gcloud projects add-iam-policy-binding project-08c72907-e690-4f66-812 \
+gcloud projects add-iam-policy-binding <seu-project-id> \
   --member="serviceAccount:SERVICE_ACCOUNT" \
   --role="roles/bigquery.dataViewer"
 ```
@@ -296,7 +296,7 @@ Cada scan gera por coluna: % nulos, valores únicos, mín/máx, média, quartis,
 
 | Campo | Tipo | Valor aplicado |
 |-------|------|---------------|
-| proprietario | string | kayogcp@gmail.com |
+| proprietario | string | <seu-email> |
 | dominio | string | Judicial |
 | camada | enum | raw / trusted / refined |
 | fonte | string | API DataJud CNJ |
@@ -326,7 +326,7 @@ Taxonomia: Seguranca TRE-RN (us-central1)
     └── Aplicada em: rfn_processos_analitico.nivel_sigilo
 ```
 
-**Quem vê os dados reais:** `kayogcp@gmail.com` (`categoryFineGrainedReader`)
+**Quem vê os dados reais:** `<seu-email>` (`categoryFineGrainedReader`)
 **Quem vê NULL:** qualquer usuário sem essa permissão
 
 Criado via API REST:

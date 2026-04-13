@@ -6,3 +6,7 @@ __pycache__/
 !package.json
 *.zip
 .DS_Store
+
+# Arquivos com credenciais e configurações sensíveis
+ingestion/config.py
+ingestion/load.py

@@ -166,7 +166,7 @@ Glossário Judicial TRE-RN
 
 | Campo | Tipo | Exemplo |
 |-------|------|---------|
-| proprietario | string | kayogcp@gmail.com |
+| proprietario | string | <seu-email> |
 | dominio | enum | Judicial |
 | camada | enum | raw / trusted / refined |
 | fonte | string | API DataJud CNJ |

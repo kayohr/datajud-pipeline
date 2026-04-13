@@ -28,7 +28,7 @@ config {
     partitionBy: "data_ajuizamento",
     clusterBy: ["tribunal", "grau", "classe_nome"],
     columnPolicyTags: {
-      nivel_sigilo: ["projects/project-08c72907-e690-4f66-812/locations/us-central1/taxonomies/8044636407882032403/policyTags/2445452985043690978"]
+      nivel_sigilo: ["projects/<seu-project-id>/locations/us-central1/taxonomies/<taxonomy-id>/policyTags/<policy-tag-id>"]
     }
   }
 }
