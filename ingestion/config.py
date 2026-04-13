@@ -1,7 +1,9 @@
+from secrets.credentials import API_KEY
+
 URL = "https://api-publica.datajud.cnj.jus.br/api_publica_tre-rn/_search"
 
 HEADERS = {
-    "Authorization": "APIKey cDZHYzlZa0JadVREZDJCendQbXY6SkJlTzNjLV9TRENyQk1RdnFKZGRQdw==",
+    "Authorization": API_KEY,
     "Content-Type": "application/json"
 }
 

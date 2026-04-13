@@ -7,6 +7,5 @@ __pycache__/
 *.zip
 .DS_Store
 
-# Arquivos com credenciais e configurações sensíveis
-ingestion/config.py
-ingestion/load.py
+# Credenciais — nunca commitar
+ingestion/secrets/credentials.py
